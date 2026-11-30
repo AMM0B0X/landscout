@@ -1,5 +1,7 @@
 # LandScout
 
+**Live site: https://amm0b0x.github.io/landscout/**
+
 Finds off-market land owners worth a letter — starting with Comal County, TX.
 
 Feed it a county appraisal district export → get a ranked parcel list and a
