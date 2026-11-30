@@ -1,0 +1,44 @@
+# LandScout config — Comal County, TX
+# Edit `columns` once you see the real appraisal district export headers.
+# Left side = what LandScout calls it. Right side = header name in YOUR file.
+
+county: Comal
+state: TX
+
+columns:
+  parcel_id: prop_id
+  owner_name: owner_name
+  mail_addr1: mail_addr1
+  mail_city: mail_city
+  mail_state: mail_state
+  mail_zip: mail_zip
+  situs_addr: situs_address
+  acres: legal_acreage
+  land_value: land_val
+  improvement_value: imprv_val
+  exemptions: exemptions        # e.g. "HS, AG" or "WL"
+  deed_date: deed_date
+
+filters:
+  min_acres: 10
+  max_acres: 200
+  exclude_homestead: true       # owner lives there = unlikely seller
+  max_improvement_value: 75000  # mostly raw land; raise to allow cabins/barns
+
+# Points added to a parcel's score. Higher score = mail first.
+scoring:
+  ag_or_wildlife_exemption: 20
+  out_of_state_owner: 25
+  in_state_absentee: 10
+  held_15_plus_years: 15
+  held_30_plus_years: 10         # stacks with 15+
+  estate_or_heirs: 25
+  llc_or_trust: -5               # usually less flexible on terms
+  raw_land: 10                   # improvement value near zero
+  multiple_parcels_same_owner: 10
+
+# Owner-name keywords that suggest an estate or heirs
+estate_keywords: ["ESTATE", " EST ", " EST$", "HEIRS", "ETAL", "ET AL", "DECEASED", "DECD"]
+entity_keywords: [" LLC", " LP", " LTD", " INC", " TRUST", " TR ", " TRS", "PARTNERSHIP"]
+ag_codes: ["AG", "WL", "1D", "1D1", "OSP", "TIMBER"]
+homestead_codes: ["HS"]

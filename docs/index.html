@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LandScout Mothership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain-spoken, trustworthy, a veteran talking straight to landowners and first-time buyers
+   IDEA: a ranch office binder — tabbed sections, with the owner insert as the printed sheet that goes in the envelope
+   PICTURE: on the home tab, a land parcel split into a monthly payment strip; each tab opens its own sheet
+   COLOUR and TYPE: cedar green field, limestone white paper, survey-flag orange; Archivo + Inter
+   LAYOUT: sticky tab row, green home band with table of contents, each section a calm column of paper */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#14201a,#e9eee9);--mute:light-dark(#55635b,#9fb0a6);
+--field:light-dark(#1f3b2d,#16291f);--fieldInk:#f2f5f1;--card:light-dark(#f4f6f3,#18231c);
+--line:light-dark(#d9e0db,#2a3a30);--flag:#ff6a13;--ok:light-dark(#2f6b48,#7fc79c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 10px}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700;margin-top:26px}
+p{margin:0 0 12px}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--field);color:var(--fieldInk)}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--field);color:var(--fieldInk)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.hero p{font-size:17px;opacity:.92;max-width:34em}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.toc a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;height:100%}
+.toc a:hover{border-color:var(--flag)}.toc b{font-family:Archivo,sans-serif;font-size:18px;display:block}.toc small{color:var(--mute);font-size:14px}
+.paper{background:#fff;color:#14201a;border:1px solid #d9e0db;border-radius:6px;padding:clamp(22px,4vw,48px);max-width:820px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.paper .lead{font-size:18px;color:#3d4a43}.paper h3{color:#1f3b2d}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.steps div{border-top:4px solid #ff6a13;padding-top:10px}.steps b{font-family:Archivo,sans-serif;display:block;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+ul.tick{padding:0;list-style:none;margin:0}ul.tick li{padding:6px 0 6px 26px;position:relative}
+ul.tick li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:3px solid #2f6b48;border-bottom:3px solid #2f6b48;transform:rotate(-45deg)}
+.ex{background:#f4f6f3;border-radius:8px;padding:16px;margin:14px 0}
+.ex table{width:100%;border-collapse:collapse}.ex td{padding:5px 0;border-bottom:1px solid #d9e0db}.ex td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.sig{border-top:2px solid #1f3b2d;margin-top:22px;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.small{font-size:13px;color:var(--mute)}.paper .small{color:#55635b}
+.col{max-width:760px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-size:13px;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.when{white-space:nowrap;font-weight:700;font-family:Archivo,sans-serif}
+.flag{color:var(--flag);font-weight:700}
+.note{background:var(--card);border-left:4px solid var(--flag);padding:14px 16px;border-radius:6px;margin:16px 0;font-size:15px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;font-size:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}}
+@media(max-width:600px){table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media print{nav,footer,.noprint{display:none!important}.view{display:none!important}#owners{display:block!important}#owners .band{padding:0}.paper{box-shadow:none;border:0;max-width:none;padding:0}body{background:#fff}}
+@media(prefers-reduced-motion:no-preference){.view.on{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav aria-label="Sections"><div class="scroll" id="tabs"></div></nav>
+
+<!-- HOME -->
+<section class="view" id="home">
+  <header class="band hero"><div class="wrap">
+    <div>
+      <h1>Off-market land, owner terms, explained in plain English</h1>
+      <p>This is the home base for finding land the way nobody else is: straight from county records, straight to the owner, financed by the owner. It holds the tools, the paperwork and the playbook in one place. First it finds Tracy's land. Then it helps the next buyer who doesn't know where to start.</p>
+    </div>
+    <div class="fig" aria-label="A tract of land turned into a down payment and monthly checks"><svg id="hero" role="img"></svg></div>
+  </div></header>
+  <div class="band"><div class="wrap">
+    <h2>Table of contents</h2>
+    <ul class="toc" id="toc"></ul>
+    <h3>Who this is for</h3>
+    <p class="col">Two people who've never met. A landowner, often in their sixties or seventies, paying taxes on land they never visit, who has never heard owner financing explained. And a buyer, often in their twenties or thirties, who wants land and has no idea how to get it without a bank. Tracy sits right between those generations. He's a veteran, he runs field crews for a living, and he speaks both languages.</p>
+    <h3>Update log</h3>
+    <ul id="log"></ul>
+  </div></div>
+</section>
+
+<!-- OWNER INSERT -->
+<section class="view" id="owners"><div class="band"><div class="wrap">
+  <p class="small noprint">This is the one-page insert that goes in the envelope with your letter. To print it, open this site from GitHub Pages and print from the browser. Only this sheet prints.</p>
+  <article class="paper">
+    <h2>Your land can pay you every month</h2>
+    <p class="lead">A plain-English look at selling land with owner financing, from a Texas veteran who wants to buy land and take care of it.</p>
+    <h3>How it works</h3>
+    <div class="steps">
+      <div><b>1. Agree on terms</b>Together we set the price, the down payment, the interest rate and how long the payments run.</div>
+      <div><b>2. Close at a title company</b>You sign the deed. I sign a promissory note, and a deed of trust secures it to the land. If I don't pay, the land comes back to you.</div>
+      <div><b>3. Get paid</b>You get the down payment at closing, then a check every month, with interest, until the balance is paid.</div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>What you get</h3>
+        <ul class="tick">
+          <li>A down payment up front</li>
+          <li>Steady monthly income that earns interest</li>
+          <li>No more property taxes, insurance or upkeep</li>
+          <li>Possibly a smaller tax bill. An installment sale can spread the gain over the years you're paid. Ask your CPA.</li>
+          <li>Land that goes to someone who'll care for it</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How you're protected</h3>
+        <ul class="tick">
+          <li>Every document is recorded at the county clerk</li>
+          <li>A title company handles the closing and the title insurance</li>
+          <li>Your attorney can review everything before you sign</li>
+          <li>A loan servicing company can collect the payments and send the year-end tax forms</li>
+          <li>You can sell the note later if you'd rather have cash</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ex">
+      <strong>An example, not an offer</strong>
+      <table>
+        <tr><td>Sale price</td><td>$200,000</td></tr>
+        <tr><td>Down payment at closing (15%)</td><td>$30,000</td></tr>
+        <tr><td>Balance financed by you, at 7% over 15 years</td><td>$170,000</td></tr>
+        <tr><td>Monthly check to you</td><td>$1,528</td></tr>
+        <tr><td>Total you'd collect, down payment included</td><td>$305,041</td></tr>
+      </table>
+    </div>
+    <h3>Common questions</h3>
+    <p><strong>What if the buyer stops paying?</strong> The deed of trust lets you take the land back through foreclosure, and you keep everything already paid.</p>
+    <p><strong>What if I still have a loan on the land?</strong> Owner financing works best on land you own free and clear, because most mortgages have to be paid off when the land is sold.</p>
+    <p><strong>Do I have to decide now?</strong> No. A conversation costs nothing.</p>
+    <div class="sig">
+      <div><strong>Tracy Norman</strong><br>U.S. Veteran · Texas resident</div>
+      <div>Call or text: <span class="flag">add your number</span><br>Email: <span class="flag">add your email</span></div>
+    </div>
+    <p class="small" style="margin-top:14px">This sheet is general information, not legal, tax or financial advice. Every sale is different, so talk with your own attorney and CPA.</p>
+  </article>
+</div></div></section>
+
+<!-- BUYER GUIDE -->
+<section class="view" id="buyers"><div class="band"><div class="wrap col">
+  <h2>Buyer's guide to owner financing</h2>
+  <p>You buy the land, and the owner is your bank. There's no loan committee and no appraisal fight. You make payments to a person instead of a lender.</p>
+  <h3>Why owners say yes</h3>
+  <p>They get monthly income with interest, the property taxes stop, and the tax on their gain may be spread out. Most have simply never been asked.</p>
+  <h3>Terms to negotiate</h3>
+  <table class="t stack"><thead><tr><th>Term</th><th>What to know</th></tr></thead><tbody id="terms"></tbody></table>
+  <h3>Red flags: walk away or fix them first</h3>
+  <ul class="tick" id="red"></ul>
+  <h3>Costs to expect</h3>
+  <p>A survey, an owner's title insurance policy, title company closing fees, recording fees, and an attorney to review the note and deed of trust. Budget for all of them on top of the down payment.</p>
+  <h3>Texas veterans: stack it</h3>
+  <p>The Texas Veterans Land Board makes land loans of up to $200,000, with as little as 5% down. A VLB loan can cover most of the price, with owner financing covering the gap. The land has to be in Texas and meet VLB's survey requirements.</p>
+</div></div></section>
+
+<!-- PLAYBOOK -->
+<section class="view" id="playbook"><div class="band"><div class="wrap">
+  <h2>The off-market playbook</h2>
+  <p class="col">The same steps every time: get the records, rank the owners, check the title chain, send the letter, follow up. Here are the dates for the first run in Comal County.</p>
+  <table class="t stack"><thead><tr><th>When</th><th>Step</th><th>Details</th></tr></thead><tbody id="cal"></tbody></table>
+  <div class="note">The tax deadline is the lever. Texas property taxes are due January 31, and penalties start February 1. A letter that arrives in early January lands while the owner is writing that check for land they don't use.</div>
+  <h3>Parcel checklist</h3>
+  <ol id="steps"></ol>
+</div></div></section>
+
+<!-- SOURCES -->
+<section class="view" id="sources"><div class="band"><div class="wrap">
+  <h2>Comal County record sources</h2>
+  <p class="col">Each office hands you the key to the next one: the property ID gets you the owner, the owner gets you the deed, and the legal description gets you the survey.</p>
+  <table class="t stack"><thead><tr><th>Source</th><th>What's there</th><th>Access</th></tr></thead><tbody id="src"></tbody></table>
+  <div class="note"><strong>About the ROAM login:</strong> keep that password to yourself, out of code and out of chats. Read the portal's terms of use before automating anything there.</div>
+</div></div></section>
+
+<!-- TOOLKIT -->
+<section class="view" id="toolkit"><div class="band"><div class="wrap col">
+  <h2>Toolkit</h2>
+  <h3>LandScout (the code)</h3>
+  <p>A Python tool that reads an appraisal district export and ranks owners by how likely they are to sell on terms: absentee owners, long ownership, heirs, ag or wildlife exemptions, raw land. It produces a ranked parcel list and a mailing list with one row per owner. This website lives in the same repo, in the <code>docs/</code> folder.</p>
+  <pre>python -m landscout.cli data/raw/comal_export.csv --config config/comal.yaml --top 50</pre>
+  <h3>Appraisal district records request</h3>
+  <p>Send it to comalad@co.comal.tx.us. Ask for the certified appraisal roll as an electronic export, the file layout, the code tables, and the GIS parcel layer.</p>
+  <h3>Tax office request</h3>
+  <p>Ask the Comal County Tax Assessor-Collector for the current delinquent tax roll for real property. An owner who's already behind is the hottest lead.</p>
+  <h3>What's next to build</h3>
+  <ul class="tick"><li>The owner letter that goes with this insert</li><li>A response log covering owners, buyers and follow-ups</li><li>Automatic flood and soils checks for each ranked parcel</li><li>A second county config</li></ul>
+</div></div></section>
+
+<!-- GUARDRAILS -->
+<section class="view" id="guardrails"><div class="band"><div class="wrap col">
+  <h2>Guardrails for the side business</h2>
+  <p>Read these before you take money from anyone else. This isn't legal advice. Talk to a Texas real estate attorney before you launch.</p>
+  <ul class="tick" id="guard"></ul>
+</div></div></section>
+
+<footer class="band"><div class="wrap">LandScout · Comal County, Texas · Started November 30, 2026. Everything here is general information, not legal, tax or financial advice.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=[
+ ['home','Home','Start here and see what\'s new'],
+ ['owners','Owner insert','The one-page sheet for the letter envelope'],
+ ['buyers','Buyer\'s guide','How to buy with owner financing without getting burned'],
+ ['playbook','Playbook','Dates, steps and the parcel checklist'],
+ ['sources','Record sources','Where every Comal County record lives'],
+ ['toolkit','Toolkit','LandScout code and records requests'],
+ ['guardrails','Guardrails','Licensing, lending and calling rules']
+];
+document.getElementById('tabs').innerHTML=V.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${esc(v[1])}</a>`).join('');
+document.getElementById('toc').innerHTML=V.slice(1).map((v,i)=>`<li><a href="#${v[0]}"><b>${i+1}. ${esc(v[1])}</b><small>${esc(v[2])}</small></a></li>`).join('');
+document.getElementById('log').innerHTML=[['Nov 30, 2026','Launched: owner insert, buyer\'s guide, playbook, Comal sources, toolkit, guardrails']].map(l=>`<li><strong>${esc(l[0])}:</strong> ${esc(l[1])}</li>`).join('');
+
+const T=[['Down payment','Often 10–20%. More down usually gets a lower rate.'],['Interest rate','Usually near or above bank rates. Everything is negotiable.'],['Term and balloon','Payments might run 15–30 years, sometimes with the balance due in 5–10 years. Make sure any balloon leaves you time to refinance.'],['Prepayment','Get the right to pay it off early with no penalty.'],['Release clauses','On big tracts, ask for acres to be released as you pay, so you can build on part of the land free and clear.'],['Payment servicing','Use a servicing company so both sides have clean records.']];
+document.getElementById('terms').innerHTML=T.map(t=>`<tr><td><strong>${esc(t[0])}</strong></td><td>${esc(t[1])}</td></tr>`).join('');
+const R=['A "contract for deed," where you don\'t get the deed until the land is paid off','No title company and no title insurance','The seller still has a mortgage on the land','Documents that won\'t be recorded at the county','A balloon payment due too soon to refinance','No survey, or road access that relies on a handshake'];
+document.getElementById('red').innerHTML=R.map(r=>`<li>${esc(r)}</li>`).join('');
+
+const C=[['Dec 1–5','Request the data','Appraisal export (already sent). Delinquent tax roll from the tax office.'],['Dec 8–19','Rank','Run LandScout and pick the top 50 owners.'],['Dec 15–31','Check the title chain','Look up the top 50 in ROAM: an open deed of trust? probate? heirs? Drop the ones with a mortgage.'],['Jan 2–10','Mail','Letter plus owner insert, sent to the appraisal roll\'s mailing address.'],['Jan 31','Taxes due','Owners are writing checks for land they don\'t use.'],['Feb 1–14','Follow up','Postcard to anyone who hasn\'t answered. Penalties have just started.'],['Feb–Mar','Dig deeper','Skip-trace the top non-responders. Walk the land, check soils and flood zones, and talk terms.']];
+document.getElementById('cal').innerHTML=C.map(c=>`<tr><td class="when">${esc(c[0])}</td><td><strong>${esc(c[1])}</strong></td><td>${esc(c[2])}</td></tr>`).join('');
+const K=['Pull the appraisal record: owner, mailing address, acres, exemptions, legal description','Search the owner in ROAM for the last deed, its date and grantor','Look for an open deed of trust. None usually means free and clear','Check for probate, an affidavit of heirship, or several owners','Find the abstract and nearby wells on the GLO viewer','Confirm access: a public road or recorded easement, plus any low water crossings','Check the FEMA flood zone and septic soil ratings','Look for mineral reservations in the deed chain','Score it, write notes, and mail'];
+document.getElementById('steps').innerHTML=K.map(k=>`<li>${esc(k)}</li>`).join('');
+
+const S=[['Appraisal district property search','https://search.comalad.org','Owner, mailing address, acres, values, exemptions','Free. Bulk data by records request'],['County Clerk land records (ROAM)','https://comal.landrecordsonline.com','Deeds, deeds of trust, liens, plats, probate. 150 N Seguin Ave, Ste 1037, New Braunfels, (830) 221-1230','Login'],['GLO Land & Lease Mapping Viewer','https://gisweb.glo.texas.gov/glomapjs/index.html','Original survey and abstract lines, wells, aerials. Updated weekly','Free'],['Railroad Commission GIS Viewer','https://www.rrc.texas.gov/resource-center/research/gis-viewer','Oil and gas wells and survey lines','Free'],['Comal County','https://www.comalcounty.gov','County GIS, roads, permits, tax office and tax sales','Free'],['FEMA flood map','https://msc.fema.gov/portal/search','Flood zones','Free'],['USDA Web Soil Survey','https://websoilsurvey.nrcs.usda.gov','Soils and septic suitability','Free']];
+document.getElementById('src').innerHTML=S.map(s=>`<tr><td><strong><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></strong></td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`).join('');
+
+const G=['Matching buyers and sellers for a fee is probably real estate brokerage in Texas, which needs a license. Selling guides, reports or data is usually different. Get this confirmed.','When you finance land yourself, or help others do it, federal and Texas lending rules can apply, especially when there\'s a house on the property. A real estate attorney should draft the note and deed of trust.','Cold calls and texts fall under federal do-not-call and texting rules, and the fines are real. Mail is the safe first contact.','Owner data comes from public records. Use it to send a respectful letter. Never shame, pressure or mislead anyone.','Never promise someone a tax result. Point them to their CPA.'];
+document.getElementById('guard').innerHTML=G.map(g=>`<li>${esc(g)}</li>`).join('');
+
+const show=()=>{const h=(location.hash||'#home').slice(1);const id=V.some(v=>v[0]===h)?h:'home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);if(id==='home')draw()};
+window.addEventListener('hashchange',show);
+
+const svg=document.getElementById('hero');
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const lw=Math.min(W*0.5,240),lh=H*0.62,lx=W*0.04,ly=(H-lh)/2,small=W<420;
+ const n=small?6:9,bx=lx+lw+W*0.06,bw=W-bx-W*0.03,bh=(lh-8*(n-1))/n;
+ let rows='';for(let i=0;i<n;i++){const y=ly+i*(bh+8);rows+=`<rect x="${bx}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${i===0?'#ff6a13':'#f2f5f1'}" opacity="${i===0?1:0.9-i*0.07}"/>`}
+ svg.innerHTML=`<rect x="${lx+6}" y="${ly+8}" width="${lw}" height="${lh}" rx="12" fill="#0b1a12" opacity=".35"/>
+ <path d="M${lx} ${ly+lh*0.12} L${lx+lw*0.7} ${ly} L${lx+lw} ${ly+lh*0.35} L${lx+lw*0.9} ${ly+lh} L${lx+lw*0.08} ${ly+lh*0.92} Z" fill="#2f6b48" stroke="#f2f5f1" stroke-width="2" stroke-dasharray="6 5"/>
+ ${[[.3,.35],[.55,.5],[.4,.7],[.7,.3],[.25,.6]].map(p=>`<circle cx="${lx+lw*p[0]}" cy="${ly+lh*p[1]}" r="${lw*0.06}" fill="#173426"/>`).join('')}
+ <path d="M${lx+lw*0.1} ${ly+lh*0.8} Q${lx+lw*0.5} ${ly+lh*0.55} ${lx+lw*0.85} ${ly+lh*0.75}" stroke="#7fc7e8" stroke-width="4" fill="none"/>
+ <path d="M${lx+lw+8} ${ly+lh/2} H${bx-8}" stroke="#ff6a13" stroke-width="3" marker-end="url(#ar)"/>
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#ff6a13"/></marker></defs>
+ ${rows}
+ <text x="${bx+10}" y="${ly+bh/2+5}" font-family="Inter" font-weight="600" font-size="13" fill="#1a0d04">Down payment</text>
+ <text x="${bx+10}" y="${ly+bh+8+bh/2+5}" font-family="Inter" font-size="13" fill="#14201a">Monthly check</text>`}
+const ro=new ResizeObserver(()=>{if(document.getElementById('home').classList.contains('on'))draw()});ro.observe(svg);
+show();
+}
+</script>
+</body>
+</html>

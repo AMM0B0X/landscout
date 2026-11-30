@@ -1,0 +1,7 @@
+data/raw/*
+!data/raw/.gitkeep
+output/*
+!output/.gitkeep
+__pycache__/
+*.pyc
+.venv/
