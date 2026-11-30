@@ -60,7 +60,7 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:760px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}}
 @media(max-width:600px){table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media print{nav,footer,.noprint{display:none!important}.view{display:none!important}#owners{display:block!important}#owners .band{padding:0}.paper{box-shadow:none;border:0;max-width:none;padding:0}body{background:#fff}}
+@media print{nav,footer,.noprint{display:none!important}.view{display:none!important}.view.on{display:block!important}.view .band{padding:0}.paper{box-shadow:none;border:0;max-width:none;padding:0}body{background:#fff}}
 @media(prefers-reduced-motion:no-preference){.view.on{animation:fade .35s ease-out}@keyframes fade{from{opacity:0;transform:translateY(6px)}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -89,7 +89,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 
 <!-- OWNER INSERT -->
 <section class="view" id="owners"><div class="band"><div class="wrap">
-  <p class="small noprint">This is the one-page insert that goes in the envelope with your letter. To print it, open this site from GitHub Pages and print from the browser. Only this sheet prints.</p>
+  <p class="small noprint">This is the one-page insert that goes in the envelope with your letter. To print it, open this tab on the GitHub Pages site and print from the browser. Only the sheet prints.</p>
   <article class="paper">
     <h2>Your land can pay you every month</h2>
     <p class="lead">A plain-English look at selling land with owner financing, from a Texas veteran who wants to buy land and take care of it.</p>
@@ -141,6 +141,33 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     </div>
     <p class="small" style="margin-top:14px">This sheet is general information, not legal, tax or financial advice. Every sale is different, so talk with your own attorney and CPA.</p>
   </article>
+</div></div></section>
+
+<!-- OWNER LETTER -->
+<section class="view" id="letter"><div class="band"><div class="wrap">
+  <p class="small noprint">This letter goes in the envelope with the owner insert. The <span class="flag">orange fields</span> are filled in from LandScout's mailing list. For estates, LLCs and several owners on one title, use "Dear Property Owner." Sign each letter by hand in blue ink.</p>
+  <article class="paper">
+    <p style="text-align:right" class="small">January 2027</p>
+    <p><span class="flag">Owner name</span><br><span class="flag">Mailing address</span><br><span class="flag">City, State ZIP</span></p>
+    <p>Dear <span class="flag">first name</span>,</p>
+    <p>My name is Tracy Norman. I'm a U.S. veteran, I live and work in Texas, and I'm looking for land in Comal County to build a cabin and hunt on.</p>
+    <p>County records show you own about <span class="flag">acres</span> acres off <span class="flag">road or location</span>. It isn't listed for sale, and I'm not a developer or a big investor. I'm one man who wants a piece of the Hill Country to take care of.</p>
+    <p>If you've ever thought about selling, I can offer something most buyers can't: I can pay you over time. You'd get money down at closing and a check every month with interest, and the property taxes, insurance and upkeep would become mine. Owning land you don't use still means a tax bill every January, and this is one way to turn that around.</p>
+    <p>I've enclosed a one-page sheet that explains how it works and how you're protected. Everything closes at a title company and gets recorded at the courthouse.</p>
+    <p>There's no pressure and no deadline. If the timing isn't right, I understand completely. If you'd like to talk, or just ask a few questions, call or text me at <span class="flag">your number</span> or email <span class="flag">your email</span>.</p>
+    <p>Thank you for your time, and happy new year.</p>
+    <p style="margin-top:26px">Respectfully,<br><br><strong>Tracy Norman</strong></p>
+    <p class="small">P.S. If someone else in your family looks after this land now, I'd be grateful if you'd pass this along to them.</p>
+  </article>
+  <div class="wrap col noprint" style="margin-top:24px">
+    <h3>Mailing tips</h3>
+    <ul class="tick">
+      <li>Use a plain white envelope, a hand-addressed or handwriting-style address and a real stamp. Don't use a logo or "Important Offer"</li>
+      <li>Appraisal records list names last name first, like SMITH JOHN, so fix each one to read "John Smith" before merging</li>
+      <li>Mail January 2–10, then send a postcard to anyone who hasn't answered, February 1–14</li>
+      <li>Track every reply, including the "no"s. Today's no is often next year's yes</li>
+    </ul>
+  </div>
 </div></div></section>
 
 <!-- BUYER GUIDE -->
@@ -206,6 +233,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const V=[
  ['home','Home','Start here and see what\'s new'],
  ['owners','Owner insert','The one-page sheet for the letter envelope'],
+ ['letter','Owner letter','The personal letter that goes in front of the insert'],
  ['buyers','Buyer\'s guide','How to buy with owner financing without getting burned'],
  ['playbook','Playbook','Dates, steps and the parcel checklist'],
  ['sources','Record sources','Where every Comal County record lives'],
@@ -214,7 +242,7 @@ const V=[
 ];
 document.getElementById('tabs').innerHTML=V.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${esc(v[1])}</a>`).join('');
 document.getElementById('toc').innerHTML=V.slice(1).map((v,i)=>`<li><a href="#${v[0]}"><b>${i+1}. ${esc(v[1])}</b><small>${esc(v[2])}</small></a></li>`).join('');
-document.getElementById('log').innerHTML=[['Nov 30, 2026','Launched: owner insert, buyer\'s guide, playbook, Comal sources, toolkit, guardrails']].map(l=>`<li><strong>${esc(l[0])}:</strong> ${esc(l[1])}</li>`).join('');
+document.getElementById('log').innerHTML=[['Nov 30, 2026','Added the owner letter and mailing tips'],['Nov 30, 2026','Launched: owner insert, buyer\'s guide, playbook, Comal sources, toolkit, guardrails']].map(l=>`<li><strong>${esc(l[0])}:</strong> ${esc(l[1])}</li>`).join('');
 
 const T=[['Down payment','Often 10–20%. More down usually gets a lower rate.'],['Interest rate','Usually near or above bank rates. Everything is negotiable.'],['Term and balloon','Payments might run 15–30 years, sometimes with the balance due in 5–10 years. Make sure any balloon leaves you time to refinance.'],['Prepayment','Get the right to pay it off early with no penalty.'],['Release clauses','On big tracts, ask for acres to be released as you pay, so you can build on part of the land free and clear.'],['Payment servicing','Use a servicing company so both sides have clean records.']];
 document.getElementById('terms').innerHTML=T.map(t=>`<tr><td><strong>${esc(t[0])}</strong></td><td>${esc(t[1])}</td></tr>`).join('');
