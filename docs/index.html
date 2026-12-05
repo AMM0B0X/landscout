@@ -57,6 +57,18 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:t
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;font-size:14px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 :focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.form input,.form select,.plog input,.plog select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+a.btnlink{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--field);background:var(--field);color:var(--fieldInk);display:inline-flex;align-items:center;text-decoration:none}
+button.go{background:var(--field);color:var(--fieldInk);border-color:var(--field)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.card h3{margin-top:0}
+.plog{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.verdict{font-weight:700;padding:10px 14px;border-radius:8px;margin:10px 0}
+.verdict.good{background:light-dark(#e3f1e8,#18321f);color:var(--ok)}.verdict.bad{background:light-dark(#fff0e6,#3a2112);color:var(--flag)}
+@media(max-width:600px){.plog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:760px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}}
 @media(max-width:600px){table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -204,6 +216,50 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   <div class="note"><strong>About the ROAM login:</strong> keep that password to yourself, out of code and out of chats. Read the portal's terms of use before automating anything there.</div>
 </div></div></section>
 
+<!-- PERMIT CHECK -->
+<section class="view" id="permits"><div class="band"><div class="wrap col">
+  <h2>Permit check</h2>
+  <p>Before you make an offer, find out whether the work on a property was permitted and passed final inspection. Unpermitted additions and septic systems that are too small for the house are how good deals go bad. Enter the parcel once. This page gives you the right office, the search links, a records request ready to send, and a log that flags anything that never passed its final inspection.</p>
+
+  <div class="card">
+    <h3>1. The parcel</h3>
+    <div class="form">
+      <label>Street address<input id="pAddr" placeholder="123 Main St" autocomplete="off"></label>
+      <label>City<input id="pCity" value="New Braunfels"></label>
+      <label>ZIP<input id="pZip" inputmode="numeric" placeholder="78130"></label>
+      <label>Appraisal property ID<input id="pId" inputmode="numeric" placeholder="e.g. 123456"></label>
+      <label>Legal description<input id="pLegal" placeholder="Subdivision, Block, Lot"></label>
+      <label>Owner of record<input id="pOwner" placeholder="Owner name"></label>
+      <label>Inside city limits?<select id="pCityLimits"><option value="nb">Yes, New Braunfels</option><option value="county">No, unincorporated Comal County</option></select></label>
+      <label>Sewer<select id="pSewer"><option value="city">City sewer</option><option value="septic">Septic (OSSF)</option></select></label>
+      <label>Your name<input id="pMe" value="Tracy Norman"></label>
+      <label>Your phone<input id="pPhone" inputmode="tel" placeholder="(555) 555-5555"></label>
+    </div>
+    <div class="btns"><button class="go" id="pBuild">Build my permit check</button><button id="pClear">Clear</button></div>
+  </div>
+
+  <div id="pOut" hidden>
+    <div class="card"><h3>2. Who holds the records</h3><div id="pWho"></div></div>
+    <div class="card"><h3>3. Search it yourself</h3><ul class="tick" id="pLinks"></ul></div>
+    <div class="card">
+      <h3>4. Records request, ready to send</h3>
+      <p class="small">An online search may only show active permits. A records request gets you the full history in writing, including final inspections. It's free or cheap under the Texas Public Information Act.</p>
+      <div id="pMails"></div>
+    </div>
+    <div class="card">
+      <h3>5. Permit log</h3>
+      <p class="small">Add each permit you find. Anything that isn't Final or Closed gets flagged. The log is saved in this browser for this address only.</p>
+      <div id="pRows"></div>
+      <div class="btns"><button id="pAdd">Add a permit</button></div>
+      <div id="pVerdict"></div>
+    </div>
+    <div class="card">
+      <h3>6. What to look for</h3>
+      <ul class="tick" id="pWatch"></ul>
+    </div>
+  </div>
+</div></div></section>
+
 <!-- TOOLKIT -->
 <section class="view" id="toolkit"><div class="band"><div class="wrap col">
   <h2>Toolkit</h2>
@@ -215,7 +271,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   <h3>Tax office request</h3>
   <p>Ask the Comal County Tax Assessor-Collector for the current delinquent tax roll for real property. An owner who's already behind is the hottest lead.</p>
   <h3>What's next to build</h3>
-  <ul class="tick"><li>A response log covering owners, buyers and follow-ups</li><li>Automatic flood and soils checks for each ranked parcel</li><li>A second county config</li></ul>
+  <ul class="tick"><li>Automatic permit pulls from the city portal for every ranked parcel inside city limits</li><li>A response log covering owners, buyers and follow-ups</li><li>Automatic flood and soils checks for each ranked parcel</li><li>A second county config</li></ul>
 </div></div></section>
 
 <!-- GUARDRAILS -->
@@ -237,12 +293,13 @@ const V=[
  ['buyers','Buyer\'s guide','How to buy with owner financing without getting burned'],
  ['playbook','Playbook','Dates, steps and the parcel checklist'],
  ['sources','Record sources','Where every Comal County record lives'],
+ ['permits','Permit check','Was the work permitted and finaled? Check before you offer'],
  ['toolkit','Toolkit','LandScout code and records requests'],
  ['guardrails','Guardrails','Licensing, lending and calling rules']
 ];
 document.getElementById('tabs').innerHTML=V.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${esc(v[1])}</a>`).join('');
 document.getElementById('toc').innerHTML=V.slice(1).map((v,i)=>`<li><a href="#${v[0]}"><b>${i+1}. ${esc(v[1])}</b><small>${esc(v[2])}</small></a></li>`).join('');
-document.getElementById('log').innerHTML=[['Dec 1, 2026','Fixed the appraisal search link; added the parcel map, septic permit records, tax search and county GIS'],['Nov 30, 2026','Added the owner letter and mailing tips'],['Nov 30, 2026','Launched: owner insert, buyer\'s guide, playbook, Comal sources, toolkit, guardrails']].map(l=>`<li><strong>${esc(l[0])}:</strong> ${esc(l[1])}</li>`).join('');
+document.getElementById('log').innerHTML=[['Dec 5, 2026','Added Permit check: who holds the records, search links, a ready-to-send records request and a permit log that flags anything not finaled'],['Dec 1, 2026','Fixed the appraisal search link; added the parcel map, septic permit records, tax search and county GIS'],['Nov 30, 2026','Added the owner letter and mailing tips'],['Nov 30, 2026','Launched: owner insert, buyer\'s guide, playbook, Comal sources, toolkit, guardrails']].map(l=>`<li><strong>${esc(l[0])}:</strong> ${esc(l[1])}</li>`).join('');
 
 const T=[['Down payment','Often 10–20%. More down usually gets a lower rate.'],['Interest rate','Usually near or above bank rates. Everything is negotiable.'],['Term and balloon','Payments might run 15–30 years, sometimes with the balance due in 5–10 years. Make sure any balloon leaves you time to refinance.'],['Prepayment','Get the right to pay it off early with no penalty.'],['Release clauses','On big tracts, ask for acres to be released as you pay, so you can build on part of the land free and clear.'],['Payment servicing','Use a servicing company so both sides have clean records.']];
 document.getElementById('terms').innerHTML=T.map(t=>`<tr><td><strong>${esc(t[0])}</strong></td><td>${esc(t[1])}</td></tr>`).join('');
@@ -254,11 +311,112 @@ document.getElementById('cal').innerHTML=C.map(c=>`<tr><td class="when">${esc(c[
 const K=['Pull the appraisal record: owner, mailing address, acres, exemptions, legal description','Search the owner in ROAM for the last deed, its date and grantor','Look for an open deed of trust. None usually means free and clear','Check for probate, an affidavit of heirship, or several owners','Find the abstract and nearby wells on the GLO viewer','Confirm access: a public road or recorded easement, plus any low water crossings','Check the FEMA flood zone and septic soil ratings','Look for mineral reservations in the deed chain','Score it, write notes, and mail'];
 document.getElementById('steps').innerHTML=K.map(k=>`<li>${esc(k)}</li>`).join('');
 
-const S=[['Appraisal district property search','https://esearch.comalad.org/','Owner, mailing address, acres, values, exemptions','Free. Bulk data by records request'],['County Clerk land records (ROAM)','https://comal.landrecordsonline.com','Deeds, deeds of trust, liens, plats, probate. 150 N Seguin Ave, Ste 1037, New Braunfels, (830) 221-1230','Login'],['GLO Land & Lease Mapping Viewer','https://gisweb.glo.texas.gov/glomapjs/index.html','Original survey and abstract lines, wells, aerials. Updated weekly','Free'],['Railroad Commission GIS Viewer','https://www.rrc.texas.gov/resource-center/research/gis-viewer','Oil and gas wells and survey lines','Free'],['Appraisal district interactive map','https://gis.bisclient.com/comalcad/','Parcel lines with owner and property ID on a map','Free'],['County septic (OSSF) permit records','https://www.cceo.org/environmental/enviromain','What a septic system was permitted for: system type, design, maintenance contract. Office: 195 David Jonas Dr, (830) 608-2090','Free'],['Tax office property tax search','https://property.co.comal.tx.us/search','Taxes owed, paid or delinquent','Free'],['Comal County GIS hub','https://www.comalcounty.gov/272/GIS','County maps, roads, low water crossings','Free'],['FEMA flood map','https://msc.fema.gov/portal/search','Flood zones','Free'],['USDA Web Soil Survey','https://websoilsurvey.nrcs.usda.gov','Soils and septic suitability','Free']];
+const S=[['Appraisal district property search','https://esearch.comalad.org/','Owner, mailing address, acres, values, exemptions','Free. Bulk data by records request'],['County Clerk land records (ROAM)','https://comal.landrecordsonline.com','Deeds, deeds of trust, liens, plats, probate. 150 N Seguin Ave, Ste 1037, New Braunfels, (830) 221-1230','Login'],['GLO Land & Lease Mapping Viewer','https://gisweb.glo.texas.gov/glomapjs/index.html','Original survey and abstract lines, wells, aerials. Updated weekly','Free'],['Railroad Commission GIS Viewer','https://www.rrc.texas.gov/resource-center/research/gis-viewer','Oil and gas wells and survey lines','Free'],['Appraisal district interactive map','https://gis.bisclient.com/comalcad/','Parcel lines with owner and property ID on a map','Free'],['County septic (OSSF) permit records','https://www.cceo.org/environmental/enviromain','What a septic system was permitted for: system type, design, maintenance contract. Office: 195 David Jonas Dr, (830) 608-2090','Free'],['City of New Braunfels permit portal','https://nbpermits.nbtexas.org/publicaccess/','Building, electrical, plumbing and mechanical permits and inspections inside city limits. Use "Continue As Guest" to search','Free'],['Tax office property tax search','https://property.co.comal.tx.us/search','Taxes owed, paid or delinquent','Free'],['Comal County GIS hub','https://www.comalcounty.gov/272/GIS','County maps, roads, low water crossings','Free'],['FEMA flood map','https://msc.fema.gov/portal/search','Flood zones','Free'],['USDA Web Soil Survey','https://websoilsurvey.nrcs.usda.gov','Soils and septic suitability','Free']];
 document.getElementById('src').innerHTML=S.map(s=>`<tr><td><strong><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></strong></td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`).join('');
 
 const G=['Matching buyers and sellers for a fee is probably real estate brokerage in Texas, which needs a license. Selling guides, reports or data is usually different. Get this confirmed.','When you finance land yourself, or help others do it, federal and Texas lending rules can apply, especially when there\'s a house on the property. A real estate attorney should draft the note and deed of trust.','Cold calls and texts fall under federal do-not-call and texting rules, and the fines are real. Mail is the safe first contact.','Owner data comes from public records. Use it to send a respectful letter. Never shame, pressure or mislead anyone.','Never promise someone a tax result. Point them to their CPA.'];
 document.getElementById('guard').innerHTML=G.map(g=>`<li>${esc(g)}</li>`).join('');
+
+// ---- Permit check ----
+{
+const $=id=>document.getElementById(id);
+const F=['pAddr','pCity','pZip','pId','pLegal','pOwner','pCityLimits','pSewer','pMe','pPhone'];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const saved=store.get('ls_permit_form');if(saved)F.forEach(f=>{if(saved[f]!=null)$(f).value=saved[f]});
+const val=()=>Object.fromEntries(F.map(f=>[f,$(f).value.trim()]));
+const key=p=>'ls_permit_log_'+(p.pId||p.pAddr).toUpperCase().replace(/\s+/g,' ');
+const STAT=['Final / Closed','Issued / Active','Expired','Failed inspection','Not found'];
+let P=null,rows=[];
+
+function mailBlock(title,to,subject,body){
+ const href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+ return `<h3>${esc(title)}</h3><p class="small">To: ${to?esc(to):'<span class="flag">ask the office for its records email, or use its online request form</span>'}<br>Subject: ${esc(subject)}</p><pre>${esc(body)}</pre><div class="btns"><a class="btnlink" href="${href}">Open in email</a><button type="button" data-copy="${esc(subject+'\n\n'+body)}">Copy text</button></div>`;
+}
+
+function build(){
+ P=val();if(!P.pAddr){$('pAddr').focus();return}
+ store.set('ls_permit_form',P);
+ const full=`${P.pAddr}, ${P.pCity||'New Braunfels'}, TX ${P.pZip}`.replace(/\s+,/g,',').trim();
+ const inCity=P.pCityLimits==='nb',septic=P.pSewer==='septic';
+ const parcel=[`Address: ${full}`,P.pLegal&&`Legal description: ${P.pLegal}`,P.pId&&`Comal Appraisal District property ID: ${P.pId}`,P.pOwner&&`Current owner of record: ${P.pOwner}`].filter(Boolean).join('\n');
+ const sign=`Thank you,\n${P.pMe||''}${P.pPhone?'\n'+P.pPhone:''}`;
+
+ let who='';
+ if(inCity)who+=`<p><strong>Building, electrical, plumbing, mechanical:</strong> City of New Braunfels Building Safety Division. They issue the permits and do the inspections for all construction inside city limits.</p>`;
+ else who+=`<p><strong>Building work:</strong> Texas counties generally don't issue building permits, so outside city limits there's usually no building permit trail. That makes your own inspection matter more. Floodplain development permits still come from the Comal County Engineer's Office.</p>`;
+ if(septic)who+=`<p><strong>Septic:</strong> Comal County Engineer's Office, Environmental Health (OSSF). 195 David Jonas Dr, New Braunfels, (830) 608-2090. Their file shows what the system was designed for, including the bedroom count.</p>`;
+ else who+=`<p><strong>Water and sewer:</strong> New Braunfels Utilities. Ask them only if you need tap or service history.</p>`;
+ $('pWho').innerHTML=who;
+
+ const L=[];
+ if(inCity)L.push(['City permit portal','https://nbpermits.nbtexas.org/publicaccess/',`Choose "Continue As Guest", then search by address. Try "${P.pAddr.replace(/\b(St|Street|Dr|Drive|Rd|Road|Ave|Avenue|Ln|Lane|Ct|Court)\.?$/i,'').trim()}" without the street type.`],['City Permits & Applications page','https://newbraunfels.gov/3327/Permits-Applications','Has the Permit Search & Status link and contact info for the Building Division.']);
+ if(septic)L.push(['County septic (OSSF) records','https://www.cceo.org/environmental/enviromain','Look up the septic permit, or call and ask for the full OSSF file.']);
+ L.push(['Appraisal district record','https://esearch.comalad.org/',`Search property ID ${P.pId||'(add one)'} for the improvement history. A square footage jump with no permit is a red flag.`],['County Clerk land records (ROAM)','https://comal.landrecordsonline.com','Look for mechanic\'s liens from contractors who weren\'t paid.']);
+ $('pLinks').innerHTML=L.map(l=>`<li><strong><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>.</strong> ${esc(l[2])}</li>`).join('');
+
+ let m='';
+ if(inCity)m+=mailBlock('City of New Braunfels: permits and inspections','',`Public information request: permit and inspection history, ${full}`,
+`Hello,
+
+Under the Texas Public Information Act, I'm requesting the complete permit and inspection history for this property:
+
+${parcel}
+
+Please include:
+- All building, electrical, plumbing, mechanical and demolition permits, open or closed, with issue dates and contractors
+- Every inspection result, including final inspections and any certificates of occupancy or completion
+- Any code enforcement cases or violations on the property
+
+Electronic copies by email are fine. If any part of this needs to go through a different office, please let me know where to send it.
+
+${sign}`);
+ if(septic)m+=mailBlock('Comal County Engineer\'s Office: septic (OSSF) file','',`Public information request: OSSF file, ${full}`,
+`Hello,
+
+Under the Texas Public Information Act, I'm requesting the complete on-site sewage facility (OSSF) file for this property:
+
+${parcel}
+
+Please include the original permit and license to operate, the site evaluation and system design (including the bedroom count and daily flow it was designed for), any later permits, modifications or repairs, the maintenance contract history, and any complaints or violations.
+
+Electronic copies by email are fine.
+
+${sign}`);
+ $('pMails').innerHTML=m;
+
+ const W=['Every addition, added bathroom or converted space has a building permit and a passed final inspection','Electrical and plumbing permits are on file for a renovation "to the studs." A big rewire with no electrical permit is a red flag',
+  'Nothing is left open. An expired or never-finaled permit becomes your problem at closing, or later when you sell',
+  'The square footage on the appraisal record matches the listing. A jump with no permit usually means unpermitted space'];
+ if(septic)W.push('The septic design matches the house today: same or fewer bedrooms, and no added bathroom the system wasn\'t sized for');
+ W.push('If something is missing, ask the seller to permit and final it before closing, give you a credit, or let you walk during the option period');
+ $('pWatch').innerHTML=W.map(w=>`<li>${esc(w)}</li>`).join('');
+
+ rows=store.get(key(P))||[];if(!rows.length)rows=[{t:'',n:'',s:STAT[0]}];
+ drawRows();$('pOut').hidden=false;$('pOut').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function drawRows(){
+ $('pRows').innerHTML=rows.map((r,i)=>`<div class="plog"><input data-i="${i}" data-k="t" placeholder="Type, e.g. Building, addition" value="${esc(r.t)}"><input data-i="${i}" data-k="n" placeholder="Permit #" value="${esc(r.n)}"><select data-i="${i}" data-k="s">${STAT.map(s=>`<option${s===r.s?' selected':''}>${esc(s)}</option>`).join('')}</select><button type="button" data-del="${i}" aria-label="Remove permit">✕</button></div>`).join('');
+ verdict();
+}
+function verdict(){
+ const used=rows.filter(r=>r.t||r.n);
+ if(!used.length){$('pVerdict').innerHTML='';return}
+ const bad=used.filter(r=>r.s!==STAT[0]);
+ $('pVerdict').innerHTML=bad.length
+  ?`<div class="verdict bad">${bad.length} of ${used.length} permits need attention: ${bad.map(r=>esc((r.t||r.n)+' ('+r.s+')')).join(', ')}. Get these resolved or credited before your option period ends.</div>`
+  :`<div class="verdict good">All ${used.length} logged permits show Final / Closed. Now check that nothing is missing: every addition, bathroom and rewire should have one.</div>`;
+ if(P)store.set(key(P),rows);
+}
+
+$('pBuild').addEventListener('click',build);
+$('pClear').addEventListener('click',()=>{F.forEach(f=>{const el=$(f);if(el.tagName==='INPUT'&&!['pCity','pMe','pPhone'].includes(f))el.value=''});$('pOut').hidden=true});
+$('pAdd').addEventListener('click',()=>{rows.push({t:'',n:'',s:STAT[0]});drawRows()});
+$('pRows').addEventListener('input',e=>{const d=e.target.dataset;if(d.i==null)return;rows[+d.i][d.k]=e.target.value;verdict()});
+$('pRows').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;rows.splice(+i,1);if(!rows.length)rows=[{t:'',n:'',s:STAT[0]}];drawRows()});
+$('pMails').addEventListener('click',e=>{const t=e.target.dataset.copy;if(t==null)return;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='Copied'},()=>{e.target.textContent='Select the text above to copy'})});
+}
 
 const show=()=>{const h=(location.hash||'#home').slice(1);const id=V.some(v=>v[0]===h)?h:'home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===id));

@@ -37,6 +37,8 @@ trusts lose a few points. All weights live in the config, so tune them.
 
 - [ ] Comal real export wired in
 - [ ] County clerk overlay: no deed of trust recorded (free and clear), probate
+- [x] Permit check tab on the site (records owner, search links, records requests, permit log)
+- [ ] Automatic permit pulls from the New Braunfels portal per parcel
 - [ ] Buildability report per parcel: FEMA flood, soils/septic, well depths, access
 - [ ] Add Gonzales, Wilson, Karnes, Atascosa, Medina, Fayette configs
 - [ ] Simple web front end
