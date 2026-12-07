@@ -37,7 +37,7 @@ DEAD = re.compile(r"\b(ESTATE OF|EST OF|EST|HEIRS?|HEIR AT LAW|UNKNOWN HEIRS?|UN
                   r"TESTAMENTARY|EXECUTORS?|EXECUTRIX|ADMINISTRATOR|ADMINISTRATRIX|DEVISEES?)\b")
 ETAL = re.compile(r"\b(ET AL|ETAL|ET UX|ET VIR)\b")
 BIZ = re.compile(r"\b(LLC|INC|LTD|LP|CORP|CO|COMPANY|BANK|CITY OF|COUNTY|ISD|CHURCH|ASSOCIATION|ASSN|HOA|"
-                 r"PROPERTIES|HOLDINGS|PARTNERS|REAL ESTATE)\b")
+                 r"PROPERTIES|HOLDINGS|PARTNERS|REAL ESTATE|SCHOOL DISTRICT|UTILITIES|COUNTY OF|STATE OF|CITY OF)\b")
 ACRE = [re.compile(r"(\d+\.\d+|\d+)\s*(?:AC|ACS|ACRES?)\b"), re.compile(r"\bACRES?\s*(\d+\.\d+|\d+)")]
 SKIP_LEGAL = ("BUSINESS PERSONAL PROPERTY", "IMPROVEMENT ONLY")
 
@@ -141,7 +141,8 @@ def build(src: Path, this_year: int | None = None) -> pd.DataFrame:
         elif n >= 3: score += 5; why.append(f"{n} years delinquent")
         if held and held >= 30: score += 15; why.append(f"same deed {held}+ yrs")
         elif held and held >= 20: score += 8; why.append(f"same deed {held}+ yrs")
-        if not addr or "UNKNOWN" in addr: score += 15; why.append("no/unknown mailing address")
+        mailable = bool(addr) and "UNKNOWN" not in addr
+        if not mailable: why.append("no mailing address on file (can't mail; find heirs another way)")
         if state and state != "TX": score += 5; why.append(f"owner mails to {state}")
         if d["flagY"]: why.append("tax office Y flag (ask what it means)")
         if biz: score -= 20
@@ -155,7 +156,7 @@ def build(src: Path, this_year: int | None = None) -> pd.DataFrame:
             "Years delinquent": n, "Oldest year owed": years[0] if years else None,
             "Amount due ($)": round(d["due"], 2),
             "Owner": owner, "Estate/heir wording": "Y" if dead else "",
-            "Mailing address": " ".join(x for x in [addr, _f(r, "addr2")] if x),
+            "Mailable": "Y" if mailable else "N", "Mailing address": " ".join(x for x in [addr, _f(r, "addr2")] if x),
             "City": _f(r, "city"), "State": state, "ZIP": _f(r, "zip")[:5],
             "Property (situs)": (f"{num} " if num else "") + _f(r, "street"),
             "Legal description": legal, "Geo ID": _f(r, "geo"), "Tax account": a,
@@ -175,7 +176,8 @@ HOW_TO = [
     ("All real property", "Every real-property account. Business property and mobile homes removed."),
     ("", ""),
     ("Score", "+50 estate/heir wording · +15 et al · +5/15/25 for 3/5/10+ yrs delinquent · +8/15 same deed 20/30+ yrs · "
-              "+15 no mailing address · +5 out-of-state owner · −20 companies"),
+              "+5 out-of-state owner · −20 companies"),
+    ("Mailable", "Y = there's a mailing address to send a letter to. N = no address on file; track heirs through probate or obituaries instead."),
     ("Acres", "From the tax roll, or pulled from the legal description. Blank = unknown: click Property page."),
     ("Property page", "Click it to open the appraisal district record: owner, acres, values, deed history."),
     ("Tax office Y flag", "A Y/N flag we can't decode yet. Ask the tax office (possibly a suit filed or a deferral)."),
