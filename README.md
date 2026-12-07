@@ -52,3 +52,15 @@ To put it live on GitHub Pages: repo **Settings → Pages → Source: Deploy fro
 branch → `main` / `/docs`**. It will be at `https://<your-username>.github.io/landscout/`.
 To update it, edit `docs/index.html` (the update log is near the bottom of the
 script) and push.
+
+## Dead-owner lead sorter (delinquent tax roll)
+
+```bash
+python -m landscout.taxroll "data/raw/Delinquent Tax Roll 12.07.26.zip" --out output/dead_owner_leads.xlsx
+```
+
+Reads the Comal tax office's fixed-width MM/MR files (zip or folder) and writes an Excel
+workbook: dead-owner leads, 1+ acre tracts, and all real property. Each row has a score with
+reasons, acres, years delinquent, amount due, ROAM search fields (book/page, subdivision/lot/block,
+last name, abstract), a link to the appraisal district property page, and Visited?/Decision/Notes
+columns. Owner data stays local: `data/raw/` and `output/` are git-ignored.
